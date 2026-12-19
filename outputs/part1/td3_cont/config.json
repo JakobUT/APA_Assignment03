@@ -1,0 +1,23 @@
+{
+  "algo": "td3",
+  "continuous": true,
+  "output": "outputs/part1/td3_cont",
+  "episodes": 500,
+  "seed": 0,
+  "history": 4,
+  "action_repeat": 3,
+  "gray": true,
+  "randomize": false,
+  "val_every": 50,
+  "max_steps": null,
+  "device": "auto",
+  "hp": {
+    "learning_rate": 0.0001,
+    "buffer_size": 50000,
+    "learning_starts": 1000,
+    "batch_size": 64,
+    "noise_sigma": 0.1,
+    "train_freq": 4
+  },
+  "timesteps": 49159
+}

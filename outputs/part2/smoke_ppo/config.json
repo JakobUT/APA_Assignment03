@@ -1,0 +1,17 @@
+{
+  "steps": 2000,
+  "seed": 0,
+  "output": "../../outputs/part2/smoke_ppo",
+  "history": 1,
+  "action_repeat": 1,
+  "max_steps": 16,
+  "rollout": 512,
+  "batch_size": 128,
+  "epochs": 4,
+  "randomize": false,
+  "traffic": 0,
+  "obstacles": 0,
+  "algorithm": "PPO",
+  "policy": "MlpPolicy",
+  "actual_timesteps": 2048
+}

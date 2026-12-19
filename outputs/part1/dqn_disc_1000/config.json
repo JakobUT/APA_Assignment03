@@ -1,0 +1,25 @@
+{
+  "algo": "dqn",
+  "continuous": false,
+  "output": "outputs/part1/dqn_disc_1000",
+  "episodes": 1000,
+  "seed": 0,
+  "history": 4,
+  "action_repeat": 3,
+  "gray": true,
+  "randomize": false,
+  "val_every": 50,
+  "max_steps": null,
+  "device": "auto",
+  "hp": {
+    "learning_rate": 0.0001,
+    "buffer_size": 50000,
+    "learning_starts": 1000,
+    "batch_size": 64,
+    "train_freq": 4,
+    "target_update_interval": 1000,
+    "exploration_fraction": 0.3,
+    "exploration_final_eps": 0.05
+  },
+  "timesteps": 317810
+}

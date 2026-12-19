@@ -1,0 +1,11 @@
+case_id,group,n_static_obstacles,n_dynamic_obstacles,n_mountains,use_ghost,seed,episode_return,length,simulator_frames,success,contact_steps,pallets_delivered,pickup_events,delivery_events,terminated,truncated
+normal_1,normal,0,0,0,False,20001,296.93044894933695,267,800,False,0,,0,0,True,False
+normal_2,normal,0,0,0,False,20002,414.76344018429444,308,922,False,0,,0,0,True,False
+normal_3,normal,0,0,0,False,20003,83.26955781877064,169,507,False,0,,0,0,True,False
+normal_4,normal,0,0,0,False,20004,612.6843858957262,334,1000,False,0,,0,0,False,True
+normal_5,normal,0,0,0,False,20005,193.1302808448679,236,706,False,0,,0,0,True,False
+randomized_1,randomized,0,0,0,False,21001,-68.39211501181124,163,489,False,0,,0,0,True,False
+randomized_2,randomized,0,0,0,False,21002,-56.45034516602753,105,313,False,0,,0,0,True,False
+randomized_3,randomized,0,0,0,False,21003,774.7103323414882,334,1000,False,0,,0,0,False,True
+randomized_4,randomized,0,0,0,False,21004,-55.55726851522921,100,300,False,0,,0,0,True,False
+randomized_5,randomized,0,0,0,False,21005,34.30989602953172,334,1000,False,0,,0,0,False,True

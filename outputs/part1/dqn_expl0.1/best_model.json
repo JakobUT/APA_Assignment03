@@ -1,0 +1,54 @@
+{
+  "training_episodes": 400,
+  "policy_decisions": 112966,
+  "group": "overall",
+  "episodes": 10,
+  "mean_return": 675.776547169685,
+  "std_return": 418.7804163808678,
+  "success_rate": 0.2,
+  "groups": {
+    "normal": {
+      "training_episodes": 400,
+      "policy_decisions": 112966,
+      "group": "normal",
+      "episodes": 5,
+      "mean_return": 942.8854844585054,
+      "std_return": 43.830425616409165,
+      "success_rate": 0.2
+    },
+    "randomized": {
+      "training_episodes": 400,
+      "policy_decisions": 112966,
+      "group": "randomized",
+      "episodes": 5,
+      "mean_return": 408.66760988086446,
+      "std_return": 454.0248884361123,
+      "success_rate": 0.2
+    }
+  },
+  "validation_case_ids": [
+    "val_normal_1",
+    "val_normal_2",
+    "val_normal_3",
+    "val_normal_4",
+    "val_normal_5",
+    "val_randomized_1",
+    "val_randomized_2",
+    "val_randomized_3",
+    "val_randomized_4",
+    "val_randomized_5"
+  ],
+  "validation_seeds": [
+    10001,
+    10002,
+    10003,
+    10004,
+    10005,
+    11001,
+    11002,
+    11003,
+    11004,
+    11005
+  ],
+  "selection": "Highest mean raw return across all 10 validation cases; final tests excluded"
+}

@@ -1,0 +1,23 @@
+{
+  "algo": "ppo",
+  "continuous": true,
+  "output": "outputs/part1/ppo_cont",
+  "episodes": 500,
+  "seed": 0,
+  "history": 4,
+  "action_repeat": 3,
+  "gray": true,
+  "randomize": false,
+  "val_every": 50,
+  "max_steps": null,
+  "device": "auto",
+  "hp": {
+    "learning_rate": 0.0003,
+    "n_steps": 512,
+    "batch_size": 128,
+    "n_epochs": 4,
+    "ent_coef": 0.0,
+    "clip_range": 0.2
+  },
+  "timesteps": 119188
+}

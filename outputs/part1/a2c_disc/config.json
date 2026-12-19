@@ -1,0 +1,20 @@
+{
+  "algo": "a2c",
+  "continuous": false,
+  "output": "outputs/part1/a2c_disc",
+  "episodes": 500,
+  "seed": 0,
+  "history": 4,
+  "action_repeat": 3,
+  "gray": true,
+  "randomize": false,
+  "val_every": 50,
+  "max_steps": null,
+  "device": "auto",
+  "hp": {
+    "learning_rate": 0.0007,
+    "n_steps": 5,
+    "ent_coef": 0.0
+  },
+  "timesteps": 47033
+}

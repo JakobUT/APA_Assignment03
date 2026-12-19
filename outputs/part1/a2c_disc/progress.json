@@ -1,0 +1,10 @@
+{
+  "completed_episodes": 500,
+  "target_episodes": 500,
+  "policy_decisions": 47033,
+  "simulator_frames": 140582,
+  "last_return": -52.955052,
+  "mean_last_100": -44.819129620000005,
+  "success_rate_last_100": 0.0,
+  "elapsed_seconds": 1865.1315282589994
+}
