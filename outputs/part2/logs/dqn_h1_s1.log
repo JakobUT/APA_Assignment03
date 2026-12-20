@@ -1,0 +1,92 @@
+DQNPolicy(
+  (q_net): QNetwork(
+    (features_extractor): FlattenExtractor(
+      (flatten): Flatten(start_dim=1, end_dim=-1)
+    )
+    (q_net): Sequential(
+      (0): Linear(in_features=44, out_features=256, bias=True)
+      (1): ReLU()
+      (2): Linear(in_features=256, out_features=256, bias=True)
+      (3): ReLU()
+      (4): Linear(in_features=256, out_features=12, bias=True)
+    )
+  )
+  (q_net_target): QNetwork(
+    (features_extractor): FlattenExtractor(
+      (flatten): Flatten(start_dim=1, end_dim=-1)
+    )
+    (q_net): Sequential(
+      (0): Linear(in_features=44, out_features=256, bias=True)
+      (1): ReLU()
+      (2): Linear(in_features=256, out_features=256, bias=True)
+      (3): ReLU()
+      (4): Linear(in_features=256, out_features=12, bias=True)
+    )
+  )
+)
+Train episodes 50/1000000000; train last-100 mean=-36.77; validation dynamic=-163.70; normal=-72.56; overall=-118.13; best=-118.13
+Train episodes 100/1000000000; train last-100 mean=-24.59; validation dynamic=-17.94; normal=-61.13; overall=-39.54; best=-39.54
+Train episodes 150/1000000000; train last-100 mean=-7.21; validation dynamic=-99.75; normal=-145.19; overall=-122.47; best=-39.54
+Train episodes 200/1000000000; train last-100 mean=6.03; validation dynamic=-83.13; normal=-33.85; overall=-58.49; best=-39.54
+Train episodes 250/1000000000; train last-100 mean=18.25; validation dynamic=-93.10; normal=-45.54; overall=-69.32; best=-39.54
+Train episodes 300/1000000000; train last-100 mean=20.05; validation dynamic=-52.80; normal=-41.73; overall=-47.27; best=-39.54
+Train episodes 350/1000000000; train last-100 mean=12.29; validation dynamic=-4.76; normal=-29.46; overall=-17.11; best=-17.11
+Train episodes 400/1000000000; train last-100 mean=1.90; validation dynamic=-40.51; normal=-15.01; overall=-27.76; best=-17.11
+Train episodes 450/1000000000; train last-100 mean=9.65; validation dynamic=-86.89; normal=-131.18; overall=-109.03; best=-17.11
+Train episodes 500/1000000000; train last-100 mean=15.71; validation dynamic=-113.43; normal=-16.18; overall=-64.80; best=-17.11
+Train episodes 550/1000000000; train last-100 mean=9.59; validation dynamic=-44.51; normal=-29.58; overall=-37.05; best=-17.11
+Train episodes 600/1000000000; train last-100 mean=13.96; validation dynamic=-30.32; normal=57.75; overall=13.71; best=13.71
+Train episodes 650/1000000000; train last-100 mean=15.89; validation dynamic=45.61; normal=-10.43; overall=17.59; best=17.59
+Train episodes 700/1000000000; train last-100 mean=25.39; validation dynamic=3.91; normal=8.67; overall=6.29; best=17.59
+Train episodes 750/1000000000; train last-100 mean=30.53; validation dynamic=3.28; normal=-4.59; overall=-0.66; best=17.59
+Train episodes 800/1000000000; train last-100 mean=25.14; validation dynamic=42.55; normal=-6.49; overall=18.03; best=18.03
+Train episodes 850/1000000000; train last-100 mean=23.97; validation dynamic=-74.64; normal=-65.89; overall=-70.27; best=18.03
+Train episodes 900/1000000000; train last-100 mean=21.79; validation dynamic=2.07; normal=-11.85; overall=-4.89; best=18.03
+Train episodes 950/1000000000; train last-100 mean=21.43; validation dynamic=-9.89; normal=-67.01; overall=-38.45; best=18.03
+Train episodes 1000/1000000000; train last-100 mean=17.72; validation dynamic=-7.56; normal=-63.56; overall=-35.56; best=18.03
+Train episodes 1050/1000000000; train last-100 mean=20.84; validation dynamic=-13.40; normal=11.89; overall=-0.75; best=18.03
+Train episodes 1100/1000000000; train last-100 mean=15.97; validation dynamic=-67.68; normal=-23.46; overall=-45.57; best=18.03
+Train episodes 1150/1000000000; train last-100 mean=3.26; validation dynamic=35.90; normal=-8.19; overall=13.85; best=18.03
+Train episodes 1200/1000000000; train last-100 mean=14.93; validation dynamic=-59.81; normal=-98.23; overall=-79.02; best=18.03
+Train episodes 1250/1000000000; train last-100 mean=23.03; validation dynamic=37.98; normal=-22.96; overall=7.51; best=18.03
+Train episodes 1300/1000000000; train last-100 mean=22.69; validation dynamic=-55.75; normal=45.77; overall=-4.99; best=18.03
+Train episodes 1350/1000000000; train last-100 mean=25.55; validation dynamic=42.51; normal=28.54; overall=35.53; best=35.53
+Train episodes 1400/1000000000; train last-100 mean=22.85; validation dynamic=-70.30; normal=-22.00; overall=-46.15; best=35.53
+Train episodes 1450/1000000000; train last-100 mean=26.48; validation dynamic=-23.35; normal=13.75; overall=-4.80; best=35.53
+Train episodes 1500/1000000000; train last-100 mean=18.08; validation dynamic=53.58; normal=-7.09; overall=23.24; best=35.53
+Train episodes 1550/1000000000; train last-100 mean=16.01; validation dynamic=-59.41; normal=-67.34; overall=-63.37; best=35.53
+Train episodes 1600/1000000000; train last-100 mean=27.22; validation dynamic=-25.45; normal=9.65; overall=-7.90; best=35.53
+Train episodes 1650/1000000000; train last-100 mean=29.53; validation dynamic=-11.01; normal=5.05; overall=-2.98; best=35.53
+Train episodes 1700/1000000000; train last-100 mean=14.08; validation dynamic=2.24; normal=-9.21; overall=-3.49; best=35.53
+Train episodes 1750/1000000000; train last-100 mean=3.22; validation dynamic=-90.26; normal=-109.68; overall=-99.97; best=35.53
+Train episodes 1800/1000000000; train last-100 mean=17.67; validation dynamic=36.40; normal=-91.85; overall=-27.73; best=35.53
+Train episodes 1850/1000000000; train last-100 mean=16.93; validation dynamic=48.89; normal=-8.20; overall=20.35; best=35.53
+Train episodes 1900/1000000000; train last-100 mean=19.26; validation dynamic=10.83; normal=-43.10; overall=-16.14; best=35.53
+Train episodes 1950/1000000000; train last-100 mean=32.84; validation dynamic=1.13; normal=3.06; overall=2.09; best=35.53
+Train episodes 2000/1000000000; train last-100 mean=37.47; validation dynamic=-5.09; normal=-16.50; overall=-10.79; best=35.53
+outputs\part2\dqn_h1_s1\rewards.png
+Done: outputs\part2\dqn_h1_s1
+normal_1   return=   74.48 delivered=4/4 len=358 contacts=3 success=True
+normal_2   return=   62.45 delivered=4/4 len=284 contacts=2 success=True
+normal_3   return=   24.90 delivered=2/4 len=700 contacts=0 success=False
+normal_4   return= -228.47 delivered=0/4 len=700 contacts=644 success=False
+normal_5   return=   63.35 delivered=4/4 len=232 contacts=1 success=True
+dynamic_1  return=   76.39 delivered=4/4 len=390 contacts=1 success=True
+dynamic_2  return=  -54.90 delivered=1/4 len=700 contacts=187 success=False
+dynamic_3  return=   24.73 delivered=2/4 len=700 contacts=0 success=False
+dynamic_4  return= -227.40 delivered=0/4 len=700 contacts=641 success=False
+dynamic_5  return=   61.34 delivered=4/4 len=214 contacts=4 success=True
+{
+  "dynamic": {
+    "episodes": 5,
+    "mean_return": -23.970227921847254,
+    "std_return": 111.41156784638146,
+    "success_rate": 0.4
+  },
+  "normal": {
+    "episodes": 5,
+    "mean_return": -0.6570493684965186,
+    "std_return": 115.13415371571455,
+    "success_rate": 0.6
+  }
+}

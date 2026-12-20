@@ -1,0 +1,70 @@
+ActorCriticPolicy(
+  (features_extractor): FlattenExtractor(
+    (flatten): Flatten(start_dim=1, end_dim=-1)
+  )
+  (pi_features_extractor): FlattenExtractor(
+    (flatten): Flatten(start_dim=1, end_dim=-1)
+  )
+  (vf_features_extractor): FlattenExtractor(
+    (flatten): Flatten(start_dim=1, end_dim=-1)
+  )
+  (mlp_extractor): MlpExtractor(
+    (policy_net): Sequential(
+      (0): Linear(in_features=44, out_features=256, bias=True)
+      (1): Tanh()
+      (2): Linear(in_features=256, out_features=256, bias=True)
+      (3): Tanh()
+    )
+    (value_net): Sequential(
+      (0): Linear(in_features=44, out_features=256, bias=True)
+      (1): Tanh()
+      (2): Linear(in_features=256, out_features=256, bias=True)
+      (3): Tanh()
+    )
+  )
+  (action_net): Linear(in_features=256, out_features=3, bias=True)
+  (value_net): Linear(in_features=256, out_features=1, bias=True)
+)
+Train episodes 50/1000000000; train last-100 mean=0.50; validation dynamic=-130.97; normal=-113.76; overall=-122.36; best=-122.36
+Train episodes 100/1000000000; train last-100 mean=27.62; validation dynamic=-177.13; normal=-120.38; overall=-148.75; best=-122.36
+Train episodes 150/1000000000; train last-100 mean=60.37; validation dynamic=-118.81; normal=-138.35; overall=-128.58; best=-122.36
+Train episodes 200/1000000000; train last-100 mean=68.21; validation dynamic=-147.91; normal=-115.92; overall=-131.91; best=-122.36
+Train episodes 250/1000000000; train last-100 mean=71.72; validation dynamic=-212.98; normal=-236.37; overall=-224.67; best=-122.36
+Train episodes 300/1000000000; train last-100 mean=70.47; validation dynamic=-192.05; normal=-189.16; overall=-190.61; best=-122.36
+Train episodes 350/1000000000; train last-100 mean=70.08; validation dynamic=-232.03; normal=-234.87; overall=-233.45; best=-122.36
+Train episodes 400/1000000000; train last-100 mean=72.11; validation dynamic=-229.41; normal=-234.61; overall=-232.01; best=-122.36
+Train episodes 450/1000000000; train last-100 mean=69.13; validation dynamic=-187.89; normal=-232.42; overall=-210.16; best=-122.36
+Train episodes 500/1000000000; train last-100 mean=66.72; validation dynamic=-228.26; normal=-235.19; overall=-231.73; best=-122.36
+Train episodes 550/1000000000; train last-100 mean=69.83; validation dynamic=-228.68; normal=-231.67; overall=-230.17; best=-122.36
+Train episodes 600/1000000000; train last-100 mean=72.10; validation dynamic=-226.65; normal=-232.29; overall=-229.47; best=-122.36
+Train episodes 650/1000000000; train last-100 mean=72.03; validation dynamic=-215.38; normal=-235.57; overall=-225.48; best=-122.36
+Train episodes 700/1000000000; train last-100 mean=72.71; validation dynamic=-215.09; normal=-172.96; overall=-194.03; best=-122.36
+Train episodes 750/1000000000; train last-100 mean=73.06; validation dynamic=-170.78; normal=-175.57; overall=-173.18; best=-122.36
+Train episodes 800/1000000000; train last-100 mean=72.63; validation dynamic=-121.50; normal=-230.55; overall=-176.03; best=-122.36
+Train episodes 850/1000000000; train last-100 mean=72.32; validation dynamic=-127.34; normal=-191.55; overall=-159.45; best=-122.36
+outputs\part2\ppo_fixed_debug\rewards.png
+Done: outputs\part2\ppo_fixed_debug
+normal_1   return= -247.15 delivered=0/4 len=700 contacts=685 success=False
+normal_2   return=   -6.17 delivered=0/4 len=700 contacts=10 success=False
+normal_3   return=   -4.94 delivered=0/4 len=700 contacts=0 success=False
+normal_4   return=   -4.93 delivered=0/4 len=700 contacts=0 success=False
+normal_5   return= -229.24 delivered=0/4 len=700 contacts=642 success=False
+dynamic_1  return=  -78.76 delivered=2/4 len=700 contacts=297 success=False
+dynamic_2  return=   -4.61 delivered=0/4 len=700 contacts=5 success=False
+dynamic_3  return=   -4.83 delivered=0/4 len=700 contacts=0 success=False
+dynamic_4  return=   -4.93 delivered=0/4 len=700 contacts=0 success=False
+dynamic_5  return= -215.51 delivered=0/4 len=700 contacts=614 success=False
+{
+  "dynamic": {
+    "episodes": 5,
+    "mean_return": -61.72848194221369,
+    "std_return": 82.05663221771137,
+    "success_rate": 0.0
+  },
+  "normal": {
+    "episodes": 5,
+    "mean_return": -98.48463403278538,
+    "std_return": 114.21493751657917,
+    "success_rate": 0.0
+  }
+}

@@ -1,0 +1,11 @@
+case_id,group,seed,episode_return,length,simulator_frames,success,contact_steps,pallets_delivered,pickup_events,delivery_events,terminated,truncated
+normal_1,normal,20001,-224.10537639819086,700,700,False,624,0,1,0,False,True
+normal_2,normal,20002,-175.39798967912793,700,700,False,491,0,1,0,False,True
+normal_3,normal,20003,-7.874578049173579,700,700,False,0,0,0,0,False,True
+normal_4,normal,20004,-6.0576940681785345,700,700,False,0,0,0,0,False,True
+normal_5,normal,20005,-5.993390394374728,700,700,False,0,0,0,0,False,True
+dynamic_1,dynamic,20001,-228.2827111313254,700,700,False,635,0,1,0,False,True
+dynamic_2,dynamic,20002,-231.29807841405272,700,700,False,653,0,1,0,False,True
+dynamic_3,dynamic,20003,-7.935666745295748,700,700,False,0,0,0,0,False,True
+dynamic_4,dynamic,20004,-6.0576940681785345,700,700,False,0,0,0,0,False,True
+dynamic_5,dynamic,20005,-5.828680593229365,700,700,False,0,0,0,0,False,True

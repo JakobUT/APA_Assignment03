@@ -1,0 +1,31 @@
+{
+  "algo": "dqn",
+  "output": "outputs/part2/dqn_h1_s0",
+  "steps": 1000000,
+  "seed": 0,
+  "history": 1,
+  "action_repeat": 1,
+  "scene": "random",
+  "val_every": 50,
+  "max_steps": null,
+  "hp": {
+    "learning_rate": 0.0003,
+    "buffer_size": 200000,
+    "learning_starts": 5000,
+    "batch_size": 128,
+    "train_freq": 4,
+    "gradient_steps": 1,
+    "target_update_interval": 2000,
+    "gamma": 0.99,
+    "exploration_fraction": 0.2,
+    "exploration_final_eps": 0.05,
+    "policy_kwargs": {
+      "net_arch": [
+        256,
+        256
+      ]
+    }
+  },
+  "timesteps": 1000000,
+  "minutes": 89.7
+}

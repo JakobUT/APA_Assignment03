@@ -8,6 +8,7 @@ outputs/smoke/
 
 # Python
 __pycache__/
+.venv/
 *.pyc
 .ipynb_checkpoints/
 
