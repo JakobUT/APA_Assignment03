@@ -1,0 +1,112 @@
+\section{Part II: results}
+
+With history 1, DQN delivers all four pallets in 55\% of test cases (2.7 of 4 pallets on average) and PPO in 45\% (2.35 of 4). History 4 fails for DQN in every run; for PPO it works in one seed out of two.
+
+\subsection{Debugging on a fixed scene}
+
+PPO trained for 300k decisions on the fixed default warehouse reached a training return of 72 within about 250 episodes (\cref{fig:train2}, green) and solved that scene in each of its last 100 training episodes. On the 10 test layouts it delivered 0.2 pallets on average and never finished. The fixed scene confirmed that the pipeline, rewards and pickup logic work. It also showed that the policy memorizes one layout instead of learning to use the LiDAR, so all further runs train on sampled layouts.
+
+\subsection{DQN against PPO (history 1)}
+
+\Cref{tab:res2} has one column per training seed, each evaluated on all 10 test cases (mean\,$\pm$\,standard deviation).
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}\renewcommand{\pmsd}[2]{#1$\pm$#2}
+  \caption{Forklift test results, history 1 (5 cases without and 5 with traffic).}
+  \label{tab:res2}
+  \begin{tabular}{@{}l c c c c@{}}
+    \toprule
+     & \multicolumn{2}{c}{DQN} & \multicolumn{2}{c}{PPO} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Metric & seed 0 & seed 1 & seed 0 & seed 1 \\
+    \midrule
+    Success & \textbf{60\%} & 50\% & 40\% & 50\% \\
+    \; none / traffic$^{a}$ & 40 / 80\% & 60 / 40\% & 60 / 20\% & 60 / 40\% \\
+    Pallets (of 4) & \textbf{\pmsd{2.9}{1.6}} & \pmsd{2.5}{1.6} & \pmsd{2.0}{1.7} & \pmsd{2.7}{1.6} \\
+    Pickups & \pmsd{3.3}{1.2} & \pmsd{2.8}{1.2} & \pmsd{2.3}{1.4} & \pmsd{3.0}{1.3} \\
+    Deliveries & \pmsd{2.9}{1.6} & \pmsd{2.5}{1.6} & \pmsd{2.0}{1.7} & \pmsd{2.7}{1.6} \\
+    Return & \textbf{\pmsd{$\mathbf{-2.7}$}{98.8}} & \pmsd{$-12.3$}{113.9} & \pmsd{$-12.7$}{98.3} & \pmsd{$-56.2$}{120.9} \\
+    Length (steps) & \textbf{\pmsd{466}{203}} & \pmsd{498}{208} & \pmsd{541}{200} & \pmsd{501}{203} \\
+    Contact steps & \pmsd{135}{208} & \pmsd{148}{253} & \textbf{\pmsd{119}{236}} & \pmsd{281}{267} \\
+    \bottomrule
+    \multicolumn{5}{@{}l}{$^{a}$\,Success on the 5 cases without / with traffic robots.}\\
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{DQN is slightly ahead} (55\% vs 45\% success, 2.7 vs 2.35 pallets). With two seeds per method, this gap is within the seed-to-seed spread.
+  \item \textbf{Traffic separates them.} Without traffic DQN reaches 50\% and PPO 60\% success. With traffic DQN reaches 60\% while PPO drops to 30\%. PPO seed 0 is nearly contact-free without traffic (1.6 contact steps per episode) but averages 237 contact steps per episode in the traffic cases.
+  \item \textbf{Training cost is equal:} 82--90 minutes per 1M decisions for both methods, with 7 runs sharing one CPU.
+  \item \textbf{Returns spread widely} (about $\pm100$) because outcomes are close to binary. Finished episodes return 31 to 81, while episodes with more than 600 contact steps return $-216$ to $-239$.
+  \item \textbf{Pickups exceed deliveries} by 0.3--0.4 per episode: a policy sometimes picks up a pallet and never brings it to the delivery area.
+\end{itemize}
+
+\subsection{History 1 against history 4}
+
+\Cref{tab:hist} compares both history lengths.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{History 1 (h1) against history 4 (h4), same test cases as \cref{tab:res2}. Two values: seed 0 / seed 1; one value: seed 0.}
+  \label{tab:hist}
+  \begin{tabular}{@{}l c c c c c@{}}
+    \toprule
+    Run & Steps & Success (\%) & Pallets & Test return & Train return$^{a}$ \\
+    \midrule
+    DQN h1 & 1M & 60 / 50 & 2.9 / 2.5 & $-2.7$ / $-12.3$ & 6 / 31 \\
+    DQN h4 & 1M & 0 / 0 & 0.0 / 0.0 & $-54.3$ / $-89.9$ & $-118$ / $-112$ \\
+    DQN h4 & 2M & 0 & 0.0 & $-61.3$ & $-153$ \\
+    PPO h1 & 1M & 40 / 50 & 2.0 / 2.7 & $-12.7$ / $-56.2$ & 0 / 31 \\
+    PPO h4 & 1M & 0 / 40 & 0.1 / 1.9 & $-125.9$ / $-63.6$ & $-43$ / $-13$ \\
+    PPO h4 & 2M & 0 & 0.1 & $-125.9$ & $-21$ \\
+    \bottomrule
+    \multicolumn{6}{@{}l}{$^{a}$\,Mean of the last 100 training episodes.}
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{DQN with history 4 gets worse the longer it trains.} All three runs start near $-35$ and fall below $-110$ (\cref{fig:train2}). The 2M run ends at $-153$, so a larger budget does not help. With 176 inputs the Q-estimates appear to drift; we did not test this directly.
+  \item \textbf{PPO with history 4 depends on the seed.} Seed 1 reaches 40\% success, close to history 1. Seed 0 delivers one pallet in ten episodes. Its 2M run returns exactly the 1M result: with the same seed the first 1M decisions are identical, and no later checkpoint beat the one from episode 1,200.
+  \item \textbf{Why history 4 adds little.} The observation already contains linear and angular speed, so one frame is close to a complete state. Stacking mainly adds the motion of traffic robots in the LiDAR, at four times the input size. Even PPO's best history-4 run was no better with traffic than history 1 (40\% vs 20\% and 40\%).
+  \item \textbf{Conclusion:} history 1 is the better choice for both methods at this budget.
+\end{itemize}
+
+\subsection{What blocks the forklift}
+
+We replayed all 40 history-1 test episodes and recorded which object caused each contact. \Cref{tab:fail} sorts the 20 failed episodes by their main cause.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \caption{Main cause of the 20 failed history-1 test episodes (20 episodes per method).}
+  \label{tab:fail}
+  \begin{tabular}{@{}l c c c@{}}
+    \toprule
+    Main cause & DQN & PPO & Total \\
+    \midrule
+    Blocked by a static obstacle & 3 & 2 & 5 \\
+    Blocked by another pallet & 2 & 2 & 4 \\
+    Blocked by a traffic robot & 1 & 3 & 4 \\
+    Stalled, at most 52 contact steps & 3 & 4 & 7 \\
+    \midrule
+    Failed episodes & 9 & 11 & 20 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{No single object dominates.} Static obstacles, pallets and traffic robots each block 4 or 5 episodes, with 186 to 671 steps in contact with that object.
+  \item \textbf{A third of the failures involve little contact:} the forklift stops making progress without pressing against anything for long.
+  \item \textbf{PPO is blocked by traffic more often} (3 episodes against 1), which fits its lower success rate in the traffic cases.
+\end{itemize}
+
+\subsection{A failed run: DQN seed 0, test case normal\_2}
+
+At step 28 the forklift lifts the top pallet off a stack of two. The delivery area is 6\,m away to the front right. When the forklift turns towards it, the carried pallet overlaps the pallet that is left in the stack, and the simulator blocks the motion. From then on every step is a contact step: 672 in total, with 0 deliveries and a return of $-239$. In 670 of these steps the policy alternates between action 0 (full forward, steer right) and action 2 (full forward, steer left).
+
+\begin{itemize}
+  \item \textbf{Why it cannot escape:} a blocked step removes the forward motion but still allows turning. The position stays fixed and the heading flips between two values $13^\circ$ apart, so the same two observations repeat exactly. The test policy is deterministic and answers them with the same two actions until the time limit.
+  \item \textbf{How close the way out is:} in one of the two states, any action that steers right once more would clear the pallet. The Q-network does not see this difference: all 12 Q-values lie between 17.8 and 18.8 in both states, and in that state the left turn beats the best right turn by 0.4.
+  \item \textbf{A second failure type stalls without contact.} In PPO seed 0, normal\_2 (return $-3.4$, no contacts), the forklift also picks up the top pallet, at step 44. It then stays beside the remaining pallet, with a LiDAR clearance of 0.15--0.25\,m and the delivery area more than 6\,m to its left. For 600 steps it shuffles forward and back (mean drive 0, standard deviation 0.84) within a patch of $0.3\times1.3$\,m, so it never collides and never makes progress.
+\end{itemize}

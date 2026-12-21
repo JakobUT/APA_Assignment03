@@ -1,0 +1,11 @@
+case_id,success,length,static_obstacle,pallet,traffic,other
+normal_1,True,342,0,0,0,0
+normal_2,False,700,0,671,0,0
+normal_3,False,700,261,3,0,0
+normal_4,False,700,25,26,0,1
+normal_5,True,214,0,1,0,0
+dynamic_1,True,350,0,0,0,0
+dynamic_2,False,700,0,284,9,1
+dynamic_3,True,297,9,3,0,0
+dynamic_4,True,460,31,24,0,0
+dynamic_5,True,198,0,2,0,0

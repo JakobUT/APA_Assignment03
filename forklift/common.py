@@ -47,7 +47,8 @@ class DiscreteActions(gym.ActionWrapper):
 
     drive in {+1.0, +0.4, 0, -0.5} x steer in {-1, 0, +1}; lift is always 0.
     Lift 0 is enough: forks start at height 0, auto_pickup engages a pallet at low
-    forks, and delivery needs low forks. Index 4 (0, 0) is "stop", 3/5 turn in place.
+    forks, and delivery needs low forks. Index = 3 * drive_index + steer_index: 7 (0, 0) is
+    "stop", 6/8 turn in place. Positive steer turns counter-clockwise (left).
     """
     TABLE = np.array([[d, s, 0.0] for d in (1.0, 0.4, 0.0, -0.5) for s in (-1.0, 0.0, 1.0)],
                      dtype=np.float32)

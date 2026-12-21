@@ -1,0 +1,30 @@
+\section{Discussion and improvements}
+
+Both tasks fail in a similar way: the policy reaches a state it cannot leave and repeats itself until the episode ends. The CarRacing agents stop moving; the forklift agents press against an object or shuffle next to it. Most improvements below target that failure.
+
+\subsection{What the comparison shows}
+
+\begin{itemize}
+  \item \textbf{Algorithm.} Off-policy DQN reused its data best in both tasks, and on-policy PPO was the reliable second choice. A2C, DDPG and TD3 suffered most from the episode budget, because their policies ended episodes after about 6\,s.
+  \item \textbf{Extra data} helps while the training curve still rises (CarRacing DQN, 500$\rightarrow$1,000 episodes: laps 0/5$\rightarrow$4/5). It does not fix an unstable setup (forklift DQN with history 4 got worse from 1M to 2M decisions).
+  \item \textbf{Domain randomization} made the CarRacing policy colour-invariant ($143\rightarrow939$ on randomized tracks) at a small cost on fixed tracks. Randomized forklift layouts were essential: the fixed-scene policy solved 0 of 10 test layouts.
+\end{itemize}
+
+\subsection{Proposed changes for the forklift}
+
+\begin{itemize}
+  \item \textbf{Reward model.} Add a growing penalty for repeated contact, and end the episode after, for example, 50 consecutive contact steps. Pressing against an object would then cost more than backing away. A penalty for staying in the same small area would target the stalls without contact.
+  \item \textbf{Observation.} Add a contact flag or counter to the 44 values. Today the policy can only infer a block from its zero speed, and a stuck state repeats exactly. A counter would change on every blocked step and break the repetition.
+  \item \textbf{Recovery behaviour.} Keep a small $\varepsilon$ (for example 0.02) for DQN at test time, or trigger a scripted reverse-and-turn when the position stops changing. In the failed run above, one different turn would have been enough.
+  \item \textbf{Stacked pallets.} Sample more layouts with stacks, or reward driving straight back after a pickup. Two of the traced failures start right after lifting the top pallet.
+  \item \textbf{Architecture and data.} Use 3--5 seeds per configuration, since validation scores typically swing by 20--40 points between checks, and several parallel environments to gather data faster. For history 4, a 1-D convolution over the stacked LiDAR scans would let the network use traffic motion without a 176-input first layer.
+  \item \textbf{Sensors.} A longer LiDAR range, or the positions and speeds of traffic robots, would help the policy predict moving robots rather than only react to them.
+\end{itemize}
+
+\subsection{Proposed changes for CarRacing}
+
+\begin{itemize}
+  \item Train the continuous methods with a step budget equal to DQN's instead of an episode budget, and start with gas biased upwards so that the car moves from the first episode.
+  \item Add a few static obstacles during training, since they are the hazard the DQN policy handles worst ($886\rightarrow336$).
+  \item Combine domain randomization with a longer budget, to close the fixed-appearance gap of the DR model.
+\end{itemize}

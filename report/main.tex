@@ -1,0 +1,47 @@
+% Practical Assignment 3 (APA 2026) -- report, at most 10 pages.
+% Same layout as the Assignment 1 report (IEEE conference, two columns).
+% Build:  latexmk -pdf main.tex
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{cite}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\pmsd}[2]{#1\,$\pm$\,#2}
+
+\begin{document}
+
+\title{Practical Assignment 3: Deep RL on\\CarRacingObstacles-v3 and Forklift-v0}
+
+\author{
+\IEEEauthorblockN{Jakob Ziener}
+\IEEEauthorblockA{2026160815}
+\and
+\IEEEauthorblockN{Jonas Mahr}
+\IEEEauthorblockA{2026249012}
+}
+
+\maketitle
+
+\begin{IEEEkeywords}
+Deep reinforcement learning, DQN, PPO, domain randomization, robot control
+\end{IEEEkeywords}
+
+\input{sections/01_introduction}
+\input{sections/02_part1_pipeline}
+\input{sections/03_part1_results}
+\input{sections/04_part2_method}
+\input{sections/05_part2_results}
+\input{sections/06_discussion}
+\input{sections/07_conclusion}
+\input{sections/08_references}
+
+\end{document}

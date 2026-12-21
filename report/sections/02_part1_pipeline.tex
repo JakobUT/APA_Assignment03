@@ -1,0 +1,77 @@
+\section{Part I: image pipeline and architectures}
+
+\begin{table*}[t]
+  \centering\footnotesize
+  \caption{Networks, heads and learning targets per method (parameter counts include target networks).}
+  \label{tab:arch}
+  \begin{tabularx}{\textwidth}{@{}l L L L r@{}}
+    \toprule
+    Method & Networks trained & Head(s) on the 512 features & Target or advantage & Params \\
+    \midrule
+    DQN & Q-network (target network is a periodic copy) & Linear 512$\rightarrow$5 Q-values & $y = r + \gamma \max_{a'} \bar Q(s',a')$, Huber loss; target copied every 1{,}000 steps & 4.36\,M \\
+    PPO & One shared CNN with actor and critic heads & Linear 512$\rightarrow$5 logits (or 3 Gaussian means + learned log-std); Linear 512$\rightarrow$1 value & GAE advantages~\cite{gae} ($\gamma=0.99$, $\lambda=0.95$); clipped surrogate, clip 0.2 & 2.18\,M \\
+    A2C & Same as PPO & Same as PPO & 5-step return minus $V(s)$; one gradient step per rollout & 2.18\,M \\
+    DDPG & Actor CNN + critic CNN (own extractors) + soft-updated target copies & Actor: 512$\rightarrow$256$\rightarrow$256$\rightarrow$3, tanh; critic: [512 + action]$\rightarrow$256$\rightarrow$256$\rightarrow$1 & $y = r + \gamma Q'(s',\mu'(s'))$; actor maximizes $Q(s,\mu(s))$ & 9.49\,M \\
+    TD3 & As DDPG, plus a second critic & As DDPG, two Q-heads & $y = r + \gamma \min(Q'_1,Q'_2)$ at a smoothed target action; actor updated every 2nd step & 9.89\,M \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+Every CarRacing method sees the same input: 4 stacked $96\times96$ grayscale frames, with each action held for 3 simulator frames.
+
+\subsection{Image pipeline}
+
+\Cref{fig:pipeline1} shows the pipeline.
+
+\begin{itemize}
+  \item \textbf{Training scenes:} random tracks, fixed appearance (\texttt{domain\_randomize=False}) and no added obstacles. Discrete mode has 5 actions; continuous mode has steer $\in[-1,1]$, gas $\in[0,1]$ and brake $\in[0,1]$.
+  \item \textbf{Action repeat 3:} each decision is held for 3 frames and their rewards are summed. This cuts the decision rate to about 17 per second and makes consecutive frames differ visibly.
+  \item \textbf{Grayscale:} RGB becomes one uint8 channel (\texttt{GrayscaleObservation}). Road and grass stay distinguishable, and the input shrinks threefold.
+  \item \textbf{Frame history 4:} \texttt{VecFrameStack} stacks the last 4 frames, so speed and turning can be read from the image. \texttt{VecTransposeImage} then moves the channels first ($4\times96\times96$).
+  \item \textbf{Normalization once:} frames stay uint8 in the wrappers. SB3's \texttt{CnnPolicy} divides by 255 inside the network, so the wrappers do no scaling.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \input{figures/pipeline_part1}
+  \caption{Part~I pipeline: environment wrappers (top) and SB3 agent (bottom). Only the CNN and the algorithm head learn.}
+  \label{fig:pipeline1}
+\end{figure}
+
+\subsection{Architectures}
+
+All methods use SB3's \texttt{CnnPolicy} with the NatureCNN feature extractor: Conv 32@$8\times8$ stride 4 $\rightarrow$ Conv 64@$4\times4$ stride 2 $\rightarrow$ Conv 64@$3\times3$ stride 1 $\rightarrow$ Linear 4096$\rightarrow$512, all with ReLU. The heads on top differ per method (\cref{tab:arch}). DDPG and TD3 squash their actions with tanh into $[-1,1]$, and SB3 rescales them to the gas and brake ranges.
+
+The parameter counts follow from the number of CNN copies. PPO and A2C share one CNN between actor and critic. DQN holds two (online and target). DDPG and TD3 hold four, because actor and critic have separate CNNs and each has a target copy.
+
+\subsection{Hyperparameters}
+
+\Cref{tab:hp1} lists the settings. Each run trains for 500 episodes (1,000 where noted) with seed 0. Every 50 episodes the policy runs on the course's $5+5$ validation cases, and the best checkpoint is saved. Because the budget counts episodes, methods that fail fast collect fewer steps: 44k--49k decisions for A2C, DDPG and TD3, against 119k--150k for DQN and PPO.
+
+Two settings differ strongly from the SB3 defaults. The replay buffer holds 50k transitions instead of 1M: a stored transition of two uint8 image stacks takes about 74\,kB, so 1M would need about 74\,GB of memory. The DQN target network is copied every 1k steps instead of every 10k, because a 500-episode run only has about 150k steps.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{2.8pt}
+  \caption{Part~I hyperparameters ($\gamma=0.99$; settings not listed are SB3 defaults).}
+  \label{tab:hp1}
+  \begin{tabular}{@{}l c c c c c@{}}
+    \toprule
+     & DQN & PPO & A2C & DDPG & TD3 \\
+    \midrule
+    Learning rate & $10^{-4}$ & $3\cdot10^{-4}$ & $7\cdot10^{-4}$ & $10^{-4}$ & $10^{-4}$ \\
+    Batch size & 64 & 128 & -- & 64 & 64 \\
+    Replay buffer & 50k & -- & -- & 50k & 50k \\
+    Learning starts & 1k & -- & -- & 1k & 1k \\
+    Train every & 4 steps & -- & -- & 4 steps & 4 steps \\
+    Rollout steps & -- & 512 & 5 & -- & -- \\
+    Epochs / clip & -- & 4 / 0.2 & -- & -- & -- \\
+    Entropy coeff. & -- & 0 & 0 & -- & -- \\
+    Target update & every 1k & -- & -- & $\tau=0.005$ & $\tau=0.005$ \\
+    Exploration & $\varepsilon$-greedy$^{a}$ & policy & policy & $\sigma=0.1$ & $\sigma=0.1$ \\
+    Policy delay & -- & -- & -- & -- & 2 \\
+    Target noise / clip & -- & -- & -- & -- & 0.2 / 0.5 \\
+    \bottomrule
+    \multicolumn{6}{@{}l}{$^{a}$\,$\varepsilon$ from 1.0 to 0.05 over the first 30\% of steps. A2C uses RMSprop.}
+  \end{tabular}
+\end{table}

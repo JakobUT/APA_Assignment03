@@ -1,0 +1,11 @@
+\section{Conclusion}
+
+\begin{itemize}
+  \item \textbf{Part I:} DQN with 5 discrete actions, 4 stacked grayscale frames and action repeat 3 is the best method. It reaches a training average of 907 over the last 100 episodes (goal 800) and \pmsd{886}{194} on unseen fixed-appearance tracks.
+  \item \textbf{Domain randomization} lifts the same method from 143 to 939 on tracks with new colours.
+  \item \textbf{Part II:} DQN (12-action wrapper) and PPO (native actions) both learn Forklift-v0 from the 44-value vector, with 55\% and 45\% test success.
+  \item \textbf{History 1 beats history 4} for both methods at this budget.
+  \item \textbf{Main remaining weakness:} getting stuck against or next to obstacles, pallets and traffic robots. Contact-aware rewards, a contact flag in the observation and a recovery behaviour are the next steps.
+\end{itemize}
+
+Code, configurations and logs for every run are in the project repository: \texttt{carracing/} and \texttt{outputs/part1/} for Part~I, \texttt{forklift/} and \texttt{outputs/part2/} for Part~II.

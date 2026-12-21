@@ -1,0 +1,25 @@
+% Part II pipeline: environment wrappers (top row) and SB3 agent (bottom row). Dashed = DQN only.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    box/.style={draw=gray!70, rounded corners=2pt, align=center, text width=1.86cm, minimum height=1.05cm, inner sep=2pt},
+    main/.style={box, draw=blue!70!black, thick, fill=blue!8},
+    arr/.style={-{Stealth[length=1.5mm]}, gray!80!black},
+    lbl/.style={font=\scriptsize, text=gray!60!black},
+    node distance=0.75cm and 0.25cm]
+  \node[box] (a) {\textbf{Forklift-v0}\\ 4 pallets,\\44-value obs.};
+  \node[box,right=of a] (b) {\textbf{Mixed traffic}\\ new layout, 0/1/2\\traffic robots};
+  \node[box,dashed,right=of b] (c) {\textbf{Discrete actions}\\ DQN only, 12\\index $\rightarrow$ [d, s, 0]};
+  \node[box,right=of c] (d) {\textbf{Monitor}\\ logs episode\\return};
+  \node[box,below=of d] (e) {\textbf{Frame stack}\\ history 1 or 4};
+  \node[box,left=of e] (f) {\textbf{44/176 inputs}\\ raw, no\\normalization};
+  \node[main,left=of f] (g) {\textbf{MLP 256-256}\\ Q-net or\\actor-critic};
+  \node[box,left=of g] (h) {\textbf{DQN or PPO}\\ 12 Q-values or\\{}[drive, steer, lift]};
+  \draw[arr] (a) -- (b);
+  \draw[arr] (b) -- (c);
+  \draw[arr] (c) -- (d);
+  \draw[arr] (e) -- (f);
+  \draw[arr] (f) -- (g);
+  \draw[arr] (g) -- (h);
+  \draw[arr] (d) -- node[lbl, left] {observation} (e);
+  \draw[arr] (h) -- node[lbl, right] {action, one per 0.08\,s step} (a);
+\end{tikzpicture}

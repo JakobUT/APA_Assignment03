@@ -1,0 +1,97 @@
+\section{Part II: method and pipeline}
+
+DQN and PPO were carried over to Forklift-v0. Both learn from the 44-value LiDAR and task vector through the same 256-256 MLP, with an equal budget of 1M decisions per run.
+
+\subsection{Choice of methods}
+
+\begin{itemize}
+  \item \textbf{DQN} had the best Part~I results and reuses every transition from its replay buffer. The forklift has continuous controls, so DQN needs a discrete action wrapper (\cref{sec:wrapper}).
+  \item \textbf{PPO} was second in Part~I, trains stably and accepts the native action [drive, steer, lift] directly.
+  \item \textbf{A2C, DDPG and TD3} were dropped, because none of them got past the stop-and-wait failure in Part~I.
+\end{itemize}
+
+\subsection{Observation, network and training setup}
+
+\Cref{fig:pipeline2} shows the data pipeline and \cref{tab:hp2} the hyperparameters.
+
+\begin{itemize}
+  \item \textbf{Observation:} the default 44 values, unchanged: 36 LiDAR ranges (up to 5\,m), forward and left offset of the goal, linear and angular speed, fork height, carrying flag, fraction of pallets left, and goal phase (pallet, delivery, done). The task features are kept so that the policy always knows which sub-task it is in.
+  \item \textbf{History:} 1 (44 inputs) or 4 stacked frames (\texttt{VecFrameStack}, 176 inputs).
+  \item \textbf{Network:} \texttt{MlpPolicy} with two hidden layers of 256 units. PPO has separate actor and critic networks; DQN has one Q-network and its target copy.
+  \item \textbf{Control rate:} no action repeat, so one decision per 0.08\,s simulator step.
+  \item \textbf{Reward:} the environment's raw reward. It gives $+1$ per metre of progress towards the active goal, $+1$ per pickup, $+8$ per delivery and $+10$ for finishing. It subtracts 0.01 per step, a small control cost, and 0.35 for every step in contact.
+  \item \textbf{Training scenes:} a fresh warehouse every episode from the course generator: 4 pallets (including stacks), 2 static obstacles, and 0 (50\%), 1 (25\%) or 2 (25\%) traffic robots. This mirrors the $5+5$ test split. An initial debugging run used the fixed default warehouse instead.
+  \item \textbf{Model selection:} every 50 training episodes the policy runs on the course's 10 validation cases (seeds 10001--10005, with and without traffic). The checkpoint with the best mean return is then tested on the 10 frozen test cases.
+  \item \textbf{Paired test cases:} test case \emph{dynamic\_i} has the same pallets, obstacles and start pose as \emph{normal\_i}, plus one or two traffic robots. Differences between the two groups therefore come from the traffic.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \input{figures/pipeline_part2}
+  \caption{Part~II data pipeline: environment wrappers (top) and SB3 agent (bottom). Dashed: DQN only; the observation path is identical for both methods.}
+  \label{fig:pipeline2}
+\end{figure}
+
+\begin{table}[t]
+  \centering\footnotesize
+  \caption{Part~II hyperparameters ($\gamma=0.99$, 1M decisions; 2M in one history-4 check per method).}
+  \label{tab:hp2}
+  \begin{tabular}{@{}l c c@{}}
+    \toprule
+     & DQN & PPO \\
+    \midrule
+    Learning rate & $3\cdot10^{-4}$ & $3\cdot10^{-4}$ \\
+    Batch size & 128 & 256 \\
+    Buffer / rollout & 200k buffer & 2,048 steps \\
+    Learning starts & 5k & -- \\
+    Updates & every 4 steps & 10 epochs per rollout \\
+    Target update & every 2k steps & -- \\
+    Exploration & $\varepsilon$ 1.0$\rightarrow$0.05 (first 20\%) & policy, entropy coeff. 0 \\
+    GAE $\lambda$ / clip & -- & 0.95 / 0.2 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% Placed here so that it lands on the page where the Part II results discuss it.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/part2_training_curves.png}
+  \caption{Forklift training: raw return per episode (faint) and mean of the last 100 episodes. Colour = configuration, solid = seed 0, dashed = seed 1.}
+  \label{fig:train2}
+\end{figure*}
+
+\subsection{Discrete action wrapper for DQN}
+\label{sec:wrapper}
+
+The wrapper maps 12 indices to drive $\times$ steer pairs (\cref{tab:actions}). Lift is always 0.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \caption{DQN action indices. Positive steer turns counter-clockwise (left).}
+  \label{tab:actions}
+  \begin{tabular}{@{}l c c c@{}}
+    \toprule
+    Drive $\backslash$ Steer & $-1$ (right) & 0 & $+1$ (left) \\
+    \midrule
+    $+1.0$ (full forward) & 0 & 1 & 2 \\
+    $+0.4$ (slow forward) & 3 & 4 & 5 \\
+    0 (stand) & 6: turn in place & 7: stop & 8: turn in place \\
+    $-0.5$ (reverse) & 9 & 10 & 11 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A lift of 0 is enough for the whole task: the forks start at height 0, \texttt{auto\_pickup} engages a pallet while the forks are low, and delivery needs low forks. Slow forward and turn-in-place give the fine control needed to line up with a pallet; reverse lets the forklift back away.
+
+\subsection{Why distance shaping resets when the target changes}
+
+The progress reward is $d(t-1)-d(t)$, the change in distance to the active goal, at 1 reward per metre. When a pallet is picked up, the goal jumps from that pallet (about 1\,m away) to the delivery area (several metres away). Without a reset, that jump would count as moving away: every pickup would cost several reward points, and the agent would learn to avoid pickups. A switch to a nearer target would hand out free reward that the agent could farm. The environment therefore sets progress to 0 on the switching step and restarts the baseline from the new distance. Summed over a segment, the shaping then equals the distance gained towards that segment's own goal.
+
+\subsection{Faster LiDAR}
+
+Profiling showed that 88\% of each simulator step was spent in the LiDAR. The course code rebuilds the fork and obstacle geometry for each of the 36 rays and tests every ray against every object with small NumPy arrays. \texttt{forklift/fast\_lidar.py} computes the geometry once per scan with plain floats; dynamics, rewards and collisions are untouched.
+
+\begin{itemize}
+  \item \textbf{Speed:} a scan dropped from 4.1\,ms to 0.42\,ms, and training of a single run rose from about 135 to about 400 decisions per second.
+  \item \textbf{Correctness:} across 9,000 scans with 0, 1 and 2 traffic robots, the largest difference from the original was 1.2\,\textmu m.
+\end{itemize}

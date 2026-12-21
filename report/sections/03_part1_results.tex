@@ -1,0 +1,90 @@
+\section{Part I: results}
+
+DQN passes the 800 goal in training (907) and has the best scores on unseen fixed-appearance tracks (886 and 901 for its two best runs). Only domain randomization makes it robust to new colours ($143\rightarrow939$).
+
+\subsection{Training and test performance}
+
+\Cref{fig:train1} shows the raw return per episode and the mean of the last 100 episodes for every run, and \cref{tab:res1} the results. The test protocol is the course's 10 frozen cases: 5 unseen tracks with fixed appearance and 5 with randomized appearance (mean\,$\pm$\,standard deviation over 5 episodes each). A lap counts when every tile is visited.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/part1_training_curves.png}
+  \caption{CarRacing training: raw return per episode (faint) and mean of the last 100 episodes; the legend gives the final last-100 mean. Dashed line: the 800 goal.}
+  \label{fig:train1}
+\end{figure*}
+
+\begin{table}[t]
+  \centering\footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Part~I training and test results (test: 5 fixed + 5 randomized-appearance tracks).}
+  \label{tab:res1}
+  \begin{tabular}{@{}l r r r c@{}}
+    \toprule
+    Run & Train$^{b}$ & Test fixed & Test random. & Laps$^{c}$ \\
+    \midrule
+    \multicolumn{5}{@{}l}{\emph{Discrete actions}} \\
+    DQN$^{a}$ & \textbf{907} & \pmsd{886}{194} & \pmsd{143}{388} & 4/5, 0/5 \\
+    DQN, buffer 20k & 873 & \textbf{\pmsd{901}{105}} & \pmsd{113}{280} & 2/5, 0/5 \\
+    DQN, exploration 0.1 & 835 & \pmsd{869}{217} & \pmsd{136}{401} & 3/5, 0/5 \\
+    DQN, default & 676 & \pmsd{472}{116} & \pmsd{72}{271} & 0/5, 0/5 \\
+    PPO & 559 & \pmsd{672}{212} & \pmsd{144}{428} & 0/5, 1/5 \\
+    A2C & $-45$ & \pmsd{$-33$}{46} & \pmsd{$-30$}{46} & 0/5, 0/5 \\
+    \midrule
+    \multicolumn{5}{@{}l}{\emph{Continuous actions}} \\
+    PPO & 23 & \pmsd{320}{183} & \pmsd{126}{327} & 0/5, 0/5 \\
+    PPO, lr 1e-4 & 135 & \pmsd{253}{54} & \pmsd{12}{108} & 0/5, 0/5 \\
+    PPO, log-std init $-2$ & 21 & \pmsd{149}{10} & \pmsd{137}{93} & 0/5, 0/5 \\
+    A2C & $-60$ & \pmsd{$-61$}{2} & \pmsd{$-60$}{2} & 0/5, 0/5 \\
+    TD3 & $-60$ & \pmsd{$-60$}{1} & \pmsd{$-60$}{0} & 0/5, 0/5 \\
+    DDPG & $-67$ & \pmsd{$-60$}{1} & \pmsd{$-60$}{0} & 0/5, 0/5 \\
+    \bottomrule
+    \multicolumn{5}{@{}l}{$^{a}$\,1,000 episodes; all other runs 500. $^{b}$\,Mean of the last 100} \\
+    \multicolumn{5}{@{}l}{training episodes. $^{c}$\,Completed laps, fixed / randomized.}
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Discrete beats continuous.} DQN and discrete PPO learn to drive; every continuous method stays at 320 or below on the test tracks. Five discrete actions are easier to explore than three coupled continuous ones, where gas and brake can cancel each other.
+  \item \textbf{A2C, DDPG and TD3 learn to stop.} Their final training episodes last 88--106 decisions on average, about 260--320 frames or 5--6\,s. That matches the environment's stop rule: a car that stands still gets a $-50$ penalty and the episode ends after 5\,s. Returns therefore settle near $-60$. The short episodes also starve these methods of data, with about a third of DQN's decisions.
+  \item \textbf{No policy trained on fixed appearance generalizes to new colours.} All of them drop to 144 or less on the randomized tracks. The large spread there comes from single tracks, probably those whose colours resemble training: DQN (1,000 episodes) scores 917 on one track and between $-70$ and 7 on the other four. This suggests that the CNN has learned the specific gray levels of road and grass.
+\end{itemize}
+
+\subsection{Hyperparameter study}
+
+Each variant changes one factor from the default, with the same seed. Failed configurations are kept.
+
+\begin{itemize}
+  \item \textbf{DQN (off-policy).} A smaller replay buffer (50k$\rightarrow$20k) lifts the test score from 472 to 901. Shorter exploration ($\varepsilon$ decay over 30\%$\rightarrow$10\% of the steps) lifts it to 869. Both changes keep the training data closer to the current policy: a large buffer keeps transitions from early, poor driving, and a long $\varepsilon$ schedule keeps acting randomly after the policy can already drive. Doubling the budget to 1,000 episodes gives the highest training score (907) and the most laps (4 of 5).
+  \item \textbf{PPO continuous (on-policy).} A lower learning rate ($3\cdot10^{-4}\rightarrow10^{-4}$) raises the training return ($23\rightarrow135$) but lowers the test score ($320\rightarrow253$). A lower initial action noise (log-std $0\rightarrow-2$) does not help training (21 vs 23) and more than halves the test score (149 vs 320): the policy explores too little to find the gas-and-steer combinations that earn tile rewards.
+  \item \textbf{Caveat.} Every run uses one seed. Part of the 429-point gap between the default DQN and the small-buffer variant may be seed noise, so the direction of each effect is more reliable than its size.
+\end{itemize}
+
+\subsection{Hazards and domain randomization}
+
+DQN with 1,000 episodes was selected as the best run: it has the highest training score and the most laps, and its test score is within one standard deviation of the small-buffer variant. It was tested on each hazard separately and then combined, on the same $5+5$ tracks. It was then retrained for 1,000 episodes with \texttt{domain\_randomize=True} (DR)~\cite{dr}. \Cref{tab:haz} gives the mean returns.
+
+\begin{table}[t]
+  \centering\footnotesize
+  \caption{Hazard tests (mean return over 5 episodes per appearance type).}
+  \label{tab:haz}
+  \begin{tabular}{@{}l r r r r@{}}
+    \toprule
+     & \multicolumn{2}{c}{DQN} & \multicolumn{2}{c}{DQN-DR} \\
+    \cmidrule(lr){2-3}\cmidrule(l){4-5}
+    Condition & fixed & random. & fixed & random. \\
+    \midrule
+    No hazards & 886 & 143 & 855 & \textbf{939} \\
+    Ghost car & 888 & 145 & -- & -- \\
+    5 dynamic obstacles & 817 & 143 & -- & -- \\
+    5 mountains & 741 & 151 & 605 & 706 \\
+    5 static obstacles & 336 & 28 & 179 & 675 \\
+    All combined & 527 & 77 & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Static obstacles hurt most} ($886\rightarrow336$). A collision ends the episode, and no obstacle was ever seen during training. The ghost car changes nothing (888) and dynamic obstacles cost little (817). This suggests that the policy steers by the track edges and ignores objects it never had to avoid.
+  \item \textbf{DR buys colour invariance.} DQN-DR nearly keeps its fixed-appearance score (855 vs 886) and lifts the randomized score from 143 to 939, with a spread of only $\pm30$. On randomized tracks it also handles mountains (706 vs 151) and static obstacles (675 vs 28) far better than the original, mainly because it can follow the road there at all.
+  \item \textbf{The price is some fixed-appearance performance.} With hazards on fixed-appearance tracks, DQN-DR is worse than the original (static 179 vs 336, mountains 605 vs 741). Its training return is also lower (719 vs 907). A likely reason is that the same 1,000 episodes are spread over many colour schemes; more episodes or a second seed would show whether the gap closes.
+\end{itemize}

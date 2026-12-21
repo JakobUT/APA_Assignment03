@@ -1,0 +1,7 @@
+\section{Introduction}
+
+DQN was the strongest method on both tasks. On the image-based CarRacingObstacles-v3 task it was the only method to pass the goal of 800 average reward over the last 100 training episodes (907). On Forklift-v0 it finished 55\% of the test layouts, against 45\% for PPO.
+
+The assignment compares five Stable-Baselines3 (SB3)~\cite{sb3} algorithms: DQN~\cite{dqn}, DDPG~\cite{ddpg}, TD3~\cite{td3}, PPO~\cite{ppo} and A2C~\cite{a3c}. Part~I trains them on CarRacingObstacles-v3, a racing task with $96\times96$ RGB images and either 5 discrete or 3 continuous actions (steer, gas, brake). Part~II adapts the two strongest methods to Forklift-v0, a pallet pick-and-place task observed through a 44-value LiDAR and task vector.
+
+All runs train on a single environment instance with raw (unnormalized) rewards. Each run keeps the checkpoint with the best mean return on the course's separate validation cases. All reported scores come from the frozen test cases (seeds 20001--20005), which were never used for training or model selection.

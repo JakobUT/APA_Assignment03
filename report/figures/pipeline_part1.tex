@@ -1,0 +1,25 @@
+% Part I pipeline: environment wrappers (top row) and SB3 agent (bottom row, right to left).
+\begin{tikzpicture}[
+    font=\scriptsize,
+    box/.style={draw=gray!70, rounded corners=2pt, align=center, text width=1.86cm, minimum height=1.05cm, inner sep=2pt},
+    main/.style={box, draw=blue!70!black, thick, fill=blue!8},
+    arr/.style={-{Stealth[length=1.5mm]}, gray!80!black},
+    lbl/.style={font=\scriptsize, text=gray!60!black},
+    node distance=0.75cm and 0.25cm]
+  \node[box] (a) {\textbf{CarRacing}\\ $96\times96\times3$\\RGB frame};
+  \node[box,right=of a] (b) {\textbf{Action repeat}\\ $\times3$, rewards\\summed};
+  \node[box,right=of b] (c) {\textbf{Grayscale}\\ $96\times96\times1$\\uint8};
+  \node[box,right=of c] (d) {\textbf{Monitor}\\ logs episode\\return};
+  \node[box,below=of d] (e) {\textbf{Frame stack}\\ last 4 frames};
+  \node[box,left=of e] (f) {\textbf{Transpose}\\ $4\times96\times96$\\(C, H, W)};
+  \node[main,left=of f] (g) {\textbf{NatureCNN}\\ $\div255$,\\3 conv $\rightarrow$ 512};
+  \node[box,left=of g] (h) {\textbf{Algorithm head}\\ DQN, PPO, A2C,\\DDPG, TD3};
+  \draw[arr] (a) -- (b);
+  \draw[arr] (b) -- (c);
+  \draw[arr] (c) -- (d);
+  \draw[arr] (e) -- (f);
+  \draw[arr] (f) -- (g);
+  \draw[arr] (g) -- (h);
+  \draw[arr] (d) -- node[lbl, left] {observation} (e);
+  \draw[arr] (h) -- node[lbl, right] {action (5 discrete or 3 continuous)} (a);
+\end{tikzpicture}
